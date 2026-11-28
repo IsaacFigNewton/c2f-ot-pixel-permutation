@@ -1,4 +1,4 @@
-# OT-Obamify
+# c2f-ot-pixel-permutation
 
 My version of Spu7Nix's Obamify algorithm that treats it as a 3-channel, discrete 3D optimal transport problem.
 
@@ -32,7 +32,7 @@ pip install -e ".[dev]"
 
 ```python
 import numpy as np
-from ot_obamify import load_mnist_test, run_ot_swap
+from c2f_ot_pixel_permutation import load_mnist_test, run_ot_swap
 
 # Load MNIST data
 images, labels = load_mnist_test()
@@ -57,7 +57,7 @@ print(f"Mean particle travel: {result['mean_travel']:.2f} pixels")
 ### Using Coarse-to-Fine Planning
 
 ```python
-from ot_obamify import run_ot_swap, c2f_permutation
+from c2f_ot_pixel_permutation import run_ot_swap, c2f_permutation
 
 # Use coarse-to-fine planning for more coherent transformations
 result = run_ot_swap(
@@ -70,7 +70,7 @@ result = run_ot_swap(
 ### Saving Frames
 
 ```python
-from ot_obamify import run_ot_swap, save_frames
+from c2f_ot_pixel_permutation import run_ot_swap, save_frames
 
 result = run_ot_swap(src, tgt, L=1.0, show=False)
 
@@ -86,7 +86,7 @@ print(f"Saved {n_png} PNGs and {n_gif} frame GIF")
 ### Low-Level API
 
 ```python
-from ot_obamify import ot_permutation_3d, execute_plan_by_swaps
+from c2f_ot_pixel_permutation import ot_permutation_3d, execute_plan_by_swaps
 
 # Compute OT plan
 H, W = src.shape
@@ -143,7 +143,7 @@ For more coherent transformations:
 ## Package Structure
 
 ```
-ot_obamify/
+c2f_ot_pixel_permutation/
 ├── __init__.py          # Main package exports
 ├── core.py              # Core OT and swap execution
 ├── coarse_to_fine.py    # Hierarchical planning
