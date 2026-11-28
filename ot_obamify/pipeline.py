@@ -46,9 +46,34 @@ def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None, L=1.0)
     assert np.array_equal(steps[-1].ravel(), planned), "end state differs from the plan"
     assert all(np.array_equal(np.sort(f.ravel()), np.sort(src.ravel())) for f in steps), "luminosities changed"
 
-    # 3) choose the intermediate steps to show
+    # 3) choose the intermediate steps to show with logarithmic-style step sizes
+    # First 4 images: step size 1, images 5-6: step size 2, beyond that: step size 4
     if K - 1 >= n_inter:
-        pick = np.rint(np.linspace(0, K, n_inter + 2)).astype(int)
+        # Build logarithmic-style progression
+        pick = [0]  # Always start at 0 (source)
+        current = 0
+        image_count = 0
+
+        while current < K and image_count < n_inter:
+            if image_count < 4:
+                # First 4 intermediate images: step size = 1
+                current = min(current + 1, K)
+            elif image_count < 6:
+                # Images 5-6: step size = 2
+                current = min(current + 2, K)
+            else:
+                # Beyond image 6: step size = 4
+                current = min(current + 4, K)
+
+            if current > pick[-1]:  # Avoid duplicates
+                pick.append(current)
+                image_count += 1
+
+        # Ensure we always end at K
+        if pick[-1] != K:
+            pick[-1] = K
+
+        pick = np.array(pick, dtype=int)
     else:
         pick = np.arange(K + 1)
 
