@@ -79,8 +79,9 @@ def compare_methods(src, tgt, results_dict, show_tracking=True):
     metrics_df : dict
         Dictionary of metrics for each method
     """
+    w = max(16, max(len(n) for n in results_dict))
     print(
-        f"{'method':16s} {'3D OT cost':>11s} {'disp jump':>10s} {'origin spread':>14s} "
+        f"{'method':{w}s} {'3D OT cost':>11s} {'disp jump':>10s} {'origin spread':>14s} "
         f"{'|end-target|':>13s} {'swap steps':>11s} {'plan time':>10s}"
     )
 
@@ -98,7 +99,7 @@ def compare_methods(src, tgt, results_dict, show_tracking=True):
             "plan_time": r["plan_time"],
         }
         print(
-            f"{name:16s} {r['cost']:>11.3f} {dj:>10.2f} {osp:>14.2f} "
+            f"{name:{w}s} {r['cost']:>11.3f} {dj:>10.2f} {osp:>14.2f} "
             f"{r['end_error']:>13.1f} {r['n_steps']:>11d} {r['plan_time']:>9.1f}s"
         )
 

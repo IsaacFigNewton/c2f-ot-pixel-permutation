@@ -6,7 +6,7 @@ from .core import ot_permutation_3d, execute_plan_by_swaps
 from .coarse_to_fine import permutation_cost
 
 
-def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None):
+def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None, L=1.0):
     """3D OT plan, swap execution and visualisation for two greyscale images.
 
     Parameters
@@ -17,6 +17,8 @@ def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None):
     show     : draw the figure
     plan_fn  : optional plan_fn(src, tgt, lum_scale) -> permutation, to swap in another
                plan construction (sections 7-9). Default: exact 3D OT (ot_permutation_3d).
+    L        : rescales the luminosity weight, LUM_SCALE = L * H / 255 (L = 1: the full
+               grey range counts the same as the image height)
 
     Returns a dict with the permutation, the plan, the OT cost, all steps and the
     indices of the frames that were shown.
@@ -24,15 +26,16 @@ def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None):
     src = np.asarray(src, dtype=np.float64)
     tgt = np.asarray(tgt, dtype=np.float64)
     H, W = src.shape
+    lum_scale = L * H / 255
 
     # 1) 3D OT plan (a permutation)
     t0 = time.time()
     if plan_fn is None:
-        perm, P, M = ot_permutation_3d(src, tgt, H)
+        perm, P, M = ot_permutation_3d(src, tgt, lum_scale)
         cost = float((P * M).sum())
     else:
-        perm, P = plan_fn(src, tgt, H), None
-        cost = permutation_cost(src, tgt, H, perm)
+        perm, P = plan_fn(src, tgt, lum_scale), None
+        cost = permutation_cost(src, tgt, lum_scale, perm)
     plan_time = time.time() - t0
 
     # 2) carry it out by swaps
@@ -74,7 +77,7 @@ def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None):
             a.axis("off")
         n_shown = len(pick) - 2
         plt.suptitle((title + "  |  " if title else "") +
-                     f"{K} steps, {n_shown} intermediate shown, "
+                     f"L = {L:g} (LUM_SCALE = {lum_scale:.3f}), {K} steps, {n_shown} intermediate shown, "
                      f"mean travel {travel.mean():.2f} px, mean |end - target| = {end_err:.1f}",
                      y=1.04, fontsize=10)
         plt.tight_layout()
@@ -82,4 +85,4 @@ def run_ot_swap(src, tgt, n_inter=8, title=None, show=True, plan_fn=None):
 
     return dict(perm=perm, plan=P, cost=cost, steps=steps, shown=pick, n_steps=K,
                 mean_travel=float(travel.mean()), end_error=float(end_err),
-                plan_time=plan_time)
+                plan_time=plan_time, lum_scale=lum_scale)
