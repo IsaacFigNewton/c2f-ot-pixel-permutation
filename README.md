@@ -1,7 +1,4 @@
 # c2f-ot-pixel-permutation
-
-My version of Spu7Nix's Obamify algorithm that treats it as a 3-channel, discrete 3D optimal transport problem.
-
 3D optimal transport between images, carried out by pixel swaps.
 
 ## Overview
